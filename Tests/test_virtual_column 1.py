@@ -49,6 +49,8 @@ def test_when_extra_spaces_in_rules():
     df_result = add_virtual_column(df, "  label_one + label_two ", "label_three")
     assert df_result.equals(
         df_expected), f"Should work when the role have extra spaces in the start/end.\n\nResult:\n\n{df_result}\n\nExpected:\n\n{df_expected}"
+
+
 def run_tests():
     test_sum_of_two_columns()
     test_multiplication_of_two_columns()
@@ -58,4 +60,5 @@ def run_tests():
     test_when_extra_spaces_in_rules()
 
 
-run_tests()
+if __name__ == "__main__":
+    run_tests()

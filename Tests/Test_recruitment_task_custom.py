@@ -85,13 +85,14 @@ def test_nan_values():
     df = pd.DataFrame([[1, np.nan]], columns=["a", "b"])
     result = add_virtual_column(df, "a + b", "c")
     assert result.empty
-#    assert result["c"].isna().iloc[0]
+
 
 def test_none_values():
     df = pd.DataFrame([[1, None]], columns=["a", "b"])
     result = add_virtual_column(df, "a + b", "c")
     assert result.empty
- #   assert result["c"].isna().iloc[0]
+
+
 # =========================
 # 5. DATAFRAME CONTRACT
 # =========================
@@ -137,6 +138,61 @@ def test_weird_spacing():
     df = pd.DataFrame([[1, 2]], columns=["a", "b"])
     result = add_virtual_column(df, "   a    +    b   ", "c")
     assert result["c"].iloc[0] == 3
+
+
+# =========================
+# 8. EMPTY/EDGE ROLE INPUTS
+# =========================
+
+def test_empty_role():
+    df = pd.DataFrame([[1, 2]], columns=["a", "b"])
+    assert add_virtual_column(df, "", "c").empty
+
+
+def test_whitespace_only_role():
+    df = pd.DataFrame([[1, 2]], columns=["a", "b"])
+    assert add_virtual_column(df, "   ", "c").empty
+
+
+def test_operator_only_role():
+    df = pd.DataFrame([[1, 2]], columns=["a", "b"])
+    assert add_virtual_column(df, "+", "c").empty
+    assert add_virtual_column(df, " + ", "c").empty
+
+
+# =========================
+# 9. NUMERIC EDGE CASES
+# =========================
+
+def test_negative_numbers():
+    df = pd.DataFrame([[-5, 3]], columns=["a", "b"])
+    result = add_virtual_column(df, "a + b", "c")
+    assert result["c"].iloc[0] == -2
+
+
+def test_float_values():
+    df = pd.DataFrame([[1.5, 2.5]], columns=["a", "b"])
+    result = add_virtual_column(df, "a + b", "c")
+    assert result["c"].iloc[0] == 4.0
+
+
+# =========================
+# 10. UNICODE AND DUPLICATES
+# =========================
+
+def test_unicode_column_names():
+    df = pd.DataFrame([[1, 2]], columns=["café", "b"])
+    # Depending on intended behavior: either should work or should fail
+    # assert add_virtual_column(df, "café + b", "c").empty  # strict ASCII
+    result = add_virtual_column(df, "café + b", "c")  # if unicode allowed
+    assert not result.empty and result["c"].iloc[0] == 3
+
+
+def test_duplicate_column_names_in_df():
+    df = pd.DataFrame([[1, 2]], columns=["a", "a"])
+    result = add_virtual_column(df, "a + a", "b")
+    # Behavior undefined
+    assert result.empty
 
 
 # =========================

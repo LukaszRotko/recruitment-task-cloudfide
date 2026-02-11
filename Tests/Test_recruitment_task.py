@@ -78,4 +78,5 @@ def run_tests():
     test_when_extra_spaces_in_rules()
 
 
-run_tests()
+if __name__ == "__main__":
+    run_tests()
