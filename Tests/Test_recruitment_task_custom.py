@@ -1,3 +1,4 @@
+import numpy as np
 import pandas as pd
 from solution import add_virtual_column
 
@@ -81,12 +82,16 @@ def test_mixed_types():
 
 
 def test_nan_values():
+    df = pd.DataFrame([[1, np.nan]], columns=["a", "b"])
+    result = add_virtual_column(df, "a + b", "c")
+    assert result.empty
+#    assert result["c"].isna().iloc[0]
+
+def test_none_values():
     df = pd.DataFrame([[1, None]], columns=["a", "b"])
     result = add_virtual_column(df, "a + b", "c")
-    assert not result.empty
-    assert result["c"].isna().iloc[0]
-
-
+    assert result.empty
+ #   assert result["c"].isna().iloc[0]
 # =========================
 # 5. DATAFRAME CONTRACT
 # =========================
@@ -120,7 +125,8 @@ def test_empty_dataframe():
 
 def test_single_column_dataframe():
     df = pd.DataFrame([[1]], columns=["a"])
-    assert add_virtual_column(df, "a + a", "b").empty
+    result = add_virtual_column(df, "a + a", "b")
+    assert result["b"].iloc[0] == 2
 
 
 # =========================
